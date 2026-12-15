@@ -106,7 +106,7 @@ Each of these turns on an item, or part of one, once it's installed. Nothing bre
 cd ~/.config/sketchybar && git pull && sketchybar --reload
 ```
 
-Fork the repo if you want to keep your own changes and still pull updates from this one.
+Your `local.sh` is never touched by a pull. If you've changed the bar itself, see [Keeping your own changes](#keeping-your-own-changes).
 
 ### Uninstalling
 
@@ -159,9 +159,65 @@ The notification is a small Swift program, compiled the first time it's needed (
 
 ## Files
 
-- `sketchybarrc`: the items and their layout
-- `colors.sh`: colors and fonts
-- `config.sh`: settings and their defaults; `local.sh` overrides them
+- `sketchybarrc`: every item, its position, how often it updates and what it listens to
+- `colors.sh`: colors and fonts; loads `config.sh`
+- `config.sh`: settings with their defaults, plus the docked/laptop helpers; `local.sh` overrides the settings
+- `local.example.sh`: the template `install.sh` copies to `local.sh`
 - `plugins/`: one script per item
 - `helpers/icon_map.sh`: app name to icon, from [sketchybar-app-font](https://github.com/kvndrsslr/sketchybar-app-font)
 - `helpers/confetti.swift`: the deploy notification
+- `install.sh`, `Brewfile`: setup
+- `CLAUDE.md`: notes for Claude Code (or another coding agent) working on the bar
+
+## Editing the bar
+
+How it works: `sketchybarrc` adds each item and points it at a script in `plugins/`. SketchyBar runs that script on a timer (`update_freq`, in seconds) and on the events the item subscribes to. The script works out what to show and sets it with `sketchybar --set "$NAME" ...`. A click runs the item's `click_script`, usually the same script with an argument like `click`.
+
+### Change something
+
+1. Edit the script in `plugins/` (or `sketchybarrc` for layout, `colors.sh` for colors and fonts).
+2. Run `sketchybar --reload`. Changes to a plugin alone show up at its next update, but a reload runs everything now.
+3. To see a script's output without waiting, run it yourself. It draws straight into the bar:
+   ```sh
+   NAME=github ~/.config/sketchybar/plugins/github.sh
+   ```
+4. Check both layouts if your change touches labels: with and without an external display (see [Laptop and docked](#laptop-and-docked)).
+
+### Add an item
+
+1. Write `plugins/<name>.sh`. Start it with a comment saying what the item shows and what the click does, then `source "$HOME/.config/sketchybar/colors.sh"` for the colors, settings and the `compact` helper.
+2. Hide the item when what it needs is missing, so the bar keeps working for everyone: `sketchybar --set "$NAME" drawing=off; exit 0`.
+3. Add it to `sketchybarrc`. Items on the right are listed from the right edge inwards, so a later line sits further left.
+4. If it needs a setting (a path, a URL, a port), add it to `config.sh` with a default that works for anyone, or an empty one that hides the item, and add a commented example to `local.example.sh`. Personal values go in your `local.sh` only.
+5. `sketchybar --reload`.
+
+### Rules that keep it shareable
+
+- No personal or company details in committed files: repo names, paths, hostnames, emails. Those go in `local.sh`.
+- Every item hides itself when its tool or setting is missing, rather than showing an error.
+- Scripts run often, so keep them quick. Anything slow (network calls, git fetches) gets a long `update_freq`, like the deploy item's 5 minutes.
+
+### Keeping your own changes
+
+Fork this repo on GitHub and clone your fork instead. To pull in later changes from here:
+
+```sh
+cd ~/.config/sketchybar
+git remote add upstream https://github.com/smyhill/sketchybar.git   # once
+git pull upstream main
+sketchybar --reload
+```
+
+Changes that would help everyone are welcome as pull requests.
+
+### Keeping it in your dotfiles
+
+If your dotfiles link `~/.config/sketchybar`, add this repo (or your fork) as a git submodule at that spot, and keep your `local.sh` in your dotfiles, linked into the submodule folder (it's ignored by this repo's `.gitignore`). After editing the bar, commit and push inside the submodule folder, then commit the updated submodule in your dotfiles.
+
+## Working on it with Claude Code
+
+`CLAUDE.md` tells Claude Code how the bar fits together, how to test a change, and the SketchyBar quirks found along the way. Open Claude Code in `~/.config/sketchybar` (or your clone) and ask for what you want, for example "add an item showing my Docker disk usage" or "make the meeting item turn red 10 minutes before".
+
+## License
+
+[MIT](LICENSE). `helpers/icon_map.sh` comes from [sketchybar-app-font](https://github.com/kvndrsslr/sketchybar-app-font) (CC0, public domain).
