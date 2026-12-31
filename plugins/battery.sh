@@ -4,7 +4,7 @@ source "$HOME/.config/sketchybar/colors.sh"
 
 batt=$(pmset -g batt)
 pct=$(printf '%s' "$batt" | grep -Eo '[0-9]+%' | head -n1 | tr -d '%')
-[ -n "$pct" ] || { sketchybar --set "$NAME" drawing=off; exit 0; }
+[ -n "$pct" ] || idle
 
 if printf '%s' "$batt" | grep -q "AC Power"; then
   icon=󰂄

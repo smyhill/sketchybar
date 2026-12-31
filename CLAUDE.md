@@ -7,14 +7,14 @@ Notes for Claude Code (or any coding agent) working on this SketchyBar setup. RE
 - `sketchybarrc` adds every item: its side, script, `update_freq`, click action and event subscriptions. It's bash, run once on start and on `sketchybar --reload`.
 - Each item's script is in `plugins/`. SketchyBar runs it with `$NAME` (the item), `$SENDER` (the event, e.g. `routine`, `mouse.entered`, `front_app_switched`) and sometimes `$INFO`. The script draws with `sketchybar --set "$NAME" ...`.
 - Every plugin starts with `source "$HOME/.config/sketchybar/colors.sh"`. That loads the colors and fonts, then `config.sh` (settings, defaults, helpers), which loads the user's `local.sh`.
-- Use the single built-in display. Call `hide` from `config.sh` when an item has no data.
+- Use the single built-in display. Call `idle` from `config.sh` when an item has no data.
 - Caches and state live in `~/Library/Caches/sketchybar` (`$SB_CACHE`). Don't write into the repo folder.
 
 ## Rules
 
 - This repo is public and shared. Never commit personal or company details: repo names, paths, hostnames, emails, tokens. They belong in `local.sh`, which is gitignored. Don't edit or commit `local.sh` unless the user asks; it's theirs.
-- A new setting goes in `config.sh` with a default that works for anyone (or empty, which hides the item), plus a commented example in `local.example.sh`, plus a line in the README's settings block.
-- Every item hides itself (`drawing=off`) when its tool, app or setting is missing. Never leave an error or a broken label in the bar.
+- A new setting goes in `config.sh` with a default that works for anyone (or empty, which skips the check), plus a commented example in `local.example.sh`, plus a line in the README's settings block.
+- Keep widgets visible when idle. Use a dash for unavailable data and zero for known empty counts. Hide unoccupied workspaces.
 - Scripts run every few seconds. Keep them fast. Poll GitHub every 300 seconds and weather every 900 seconds.
 - Each plugin starts with a short comment: what it shows, what the click does, what it needs.
 - Plain bash with macOS (BSD) tools: `date -j`, `sed -i ''`, `stat -f`. No GNU-only flags. `jq` is available; Python may not be.

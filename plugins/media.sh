@@ -11,13 +11,13 @@ case "$1" in
     sketchybar --set media popup.drawing=toggle ;;
   '') if [[ "$SENDER" == mouse.exited.global ]]; then sketchybar --set media popup.drawing=off; exit; fi ;;
 esac
-closed() { sketchybar --set media drawing=off popup.drawing=off; exit 0; }
+closed() { sketchybar --set media drawing=on popup.drawing=off icon= label="Not playing" icon.color="$DIM" label.color="$DIM"; exit 0; }
 data=$(media-control get --no-artwork 2>/dev/null) || closed
 title=$(jq -er '.title // empty' <<<"$data") || closed
 [[ -n "$title" ]] || closed
 icon=󰐊
 if jq -e '.playing' <<<"$data" >/dev/null; then icon=; fi
-sketchybar --set media drawing=on icon="$icon" label="$title"
+sketchybar --set media drawing=on icon="$icon" label="$title" icon.color="$GREEN" label.color="$FG"
 sketchybar --query media | jq -e '.popup.drawing == "on" or .popup.drawing == true' >/dev/null || exit 0
 artist=$(jq -r '.artist // .applicationName // ""' <<<"$data")
 album=$(jq -r '.album // ""' <<<"$data")

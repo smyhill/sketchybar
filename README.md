@@ -1,6 +1,6 @@
 # Personal SketchyBar
 
-A 28-pixel navy bar along the bottom of a single Mac display. The orange highlight matches the window borders. The native macOS menu bar remains at the top. Reserve 32 pixels at the bottom in AeroSpace.
+A 28-pixel navy bar along the bottom of a single Mac display. The orange highlight matches the window borders. The native macOS menu bar remains at the top. Reserve 35 pixels at the bottom in AeroSpace for 7 pixels of clearance.
 
 ## Setup
 
@@ -21,6 +21,8 @@ Keep personal values in the ignored `local.sh`. When using the dotfiles link, ed
 
 ## Reading the bar
 
+Widgets stay visible when idle. Zero means a known empty count. A dash means no reading is available. Sign in means GitHub CLI authorization is missing. Only occupied workspaces appear.
+
 | Item | Behavior |
 | --- | --- |
 | AeroSpace | Only occupied workspaces appear. Orange marks the focused one. Click a letter to switch. ChatGPT uses the OpenAI icon. |
@@ -28,10 +30,10 @@ Keep personal values in the ignored `local.sh`. When using the dotfiles link, ed
 | Discord and Messages | Show available Dock badges. A dot or an icon may represent unnumbered activity. Click to open the app. No message database access. |
 | Reminders | Unique incomplete items due today or overdue. Orange indicates overdue items. Click to open Reminders. |
 | GitHub | Review requests · my open pull requests, plus a red failure count when needed. Click to see the owner's open PRs. |
-| Servers | Configured names appear only while their ports are listening. |
+| Servers | Ports — until configured, Ports 0 when idle, then the names of listening services. |
 | Now Playing | System media via [media-control](https://github.com/ungive/media-control). Click the title for supplied artwork, metadata and transport controls. Right-click to toggle playback. |
 | Weather | Current conditions and temperature. Click for Apple Weather. Weather data by [Open-Meteo](https://open-meteo.com/). |
-| AirPods | Lower reported earbud charge, or main device charge when available. Hidden if macOS reports no usable connected battery data. |
+| AirPods | Lower reported earbud charge, or main device charge when available. Shows AirPods — without a battery reading. |
 | Network | Download and upload on the default interface. K and M mean decimal KB/s and MB/s. |
 | CPU and memory | Current usage percentages. |
 | Coffee cup | Click to toggle the display and system sleep inhibitor. Orange means active. |
