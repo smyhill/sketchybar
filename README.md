@@ -31,7 +31,7 @@ Widgets stay visible when idle. Zero means a known empty count. A dash means no 
 | Reminders | Unique incomplete items due today or overdue. Orange indicates overdue items. Click to open Reminders. |
 | GitHub | Review requests · my open pull requests, plus a red failure count when needed. Click to see the owner's open PRs. |
 | Servers | Ports — until configured, Ports 0 when idle, then the names of listening services. |
-| Now Playing | System media via [media-control](https://github.com/ungive/media-control). Click the title for supplied artwork, metadata and transport controls. Right-click to toggle playback. |
+| Now Playing | Beside Reminders on the left. System media via [media-control](https://github.com/ungive/media-control). Click the title for supplied artwork, metadata and transport controls. Right-click to toggle playback. |
 | Weather | Current conditions and temperature. Click for Apple Weather. Weather data by [Open-Meteo](https://open-meteo.com/). |
 | AirPods | Lower reported earbud charge, or main device charge when available. Shows AirPods — without a battery reading. |
 | Network | Download and upload on the default interface. K and M mean decimal KB/s and MB/s. |

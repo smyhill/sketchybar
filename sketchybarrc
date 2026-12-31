@@ -17,7 +17,7 @@ sketchybar --default icon.font="$ICON_FONT" icon.color=$FG \
 
 mkdir -p "$SB_CACHE"
 sketchybar --add event aerospace_workspace_change --add event awake_change
-# Keep the centre free for media. Keep a stable place for idle widgets.
+# Group media with the personal widgets. Keep a stable place for idle widgets.
 item() {
   local name="$1" side="$2" seconds="$3" script="$4"
   shift 4
@@ -42,7 +42,7 @@ sketchybar --subscribe weather wifi_change
 item github right 300 github icon= click_script="$PLUGINS/github.sh click"
 item stack right 20 stack icon= label.max_chars=10
 
-item media center 5 media icon= icon.color="$GREEN" label.max_chars=16 \
+item media left 5 media icon= icon.color="$GREEN" label.max_chars=16 \
   click_script="$PLUGINS/media.sh click" popup.align=center popup.background.color="$BAR_COLOR" \
   popup.background.corner_radius=10 popup.background.border_width=1 \
   popup.background.border_color="$ACCENT" popup.y_offset=-4

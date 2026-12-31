@@ -30,4 +30,4 @@ for name in $existing; do
   printf '%s\n' "${order[@]}" | grep -Fxq "$name" || args+=(--set "$name" drawing=off)
 done
 if (( ${#args[@]} )); then sketchybar "${args[@]}"; fi
-if (( ${#order[@]} )); then sketchybar --reorder "${order[@]}" codex discord messages reminders; fi
+if (( ${#order[@]} )); then sketchybar --reorder "${order[@]}" codex discord messages reminders media; fi
