@@ -16,4 +16,4 @@ else icon=󰁺; fi
 
 color=$FG
 [ "$pct" -le 20 ] && color=$RED
-sketchybar --set "$NAME" icon="$icon" icon.color=$color label="${pct}%" label.color=$color
+sketchybar --set "$NAME" drawing=on icon="$icon" icon.color=$color label="${pct}%" label.color=$color

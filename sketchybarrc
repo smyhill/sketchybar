@@ -1,9 +1,5 @@
 #!/bin/bash
 # SketchyBar: a thin bar at the bottom of the screen. The macOS menu bar stays as it is.
-# Docked: only on the external monitor, listing every workspace (monitor's first, then the laptop's).
-# Laptop: on the built-in screen, with compact labels (see compact() in config.sh; settings in local.sh).
-# Reload after edits: sketchybar --reload
-# Layout:  [workspaces][app][agents][slack][meeting]      [branch][github][deploy][dev access][stack][spotify][cpu][mem][awake][battery]
 
 CONFIG_DIR="$HOME/.config/sketchybar"
 PLUGINS="$CONFIG_DIR/plugins"
@@ -19,112 +15,52 @@ sketchybar --default icon.font="$ICON_FONT" icon.color=$FG \
                      label.padding_left=3 label.padding_right=4 \
                      background.height=20 background.corner_radius=5
 
-# Custom event fired by AeroSpace (exec-on-workspace-change) and apply-profile.sh
-sketchybar --add event aerospace_workspace_change
-
-# Left: workspaces (items created by the updater). Docked, the 󰍹 and 󰌢 markers split them by screen.
+mkdir -p "$SB_CACHE"
+sketchybar --add event aerospace_workspace_change --add event awake_change
 sketchybar --add item spaces_updater left \
-           --set spaces_updater drawing=off update_freq=5 script="$PLUGINS/aerospace.sh" \
-           --subscribe spaces_updater aerospace_workspace_change front_app_switched space_windows_change display_change system_woke
+  --set spaces_updater drawing=off update_freq=5 script="$PLUGINS/aerospace.sh" \
+  --subscribe spaces_updater aerospace_workspace_change front_app_switched space_windows_change system_woke
 
-sketchybar --add item space_mon left --set space_mon icon=󰍹 icon.color=$DIM label.drawing=off drawing=off
-sketchybar --add item space_lap left --set space_lap icon=󰌢 icon.color=$DIM label.drawing=off drawing=off padding_left=10
+# Keep the centre free for media. Hide inactive items until they have data.
+item() {
+  local name="$1" side="$2" seconds="$3" script="$4"
+  shift 4
+  sketchybar --add item "$name" "$side" --set "$name" drawing=off update_freq="$seconds" \
+    script="$PLUGINS/$script.sh" "$@" --subscribe "$name" system_woke
+}
+item codex left 10 codex icon='' click_script="open -b com.openai.codex"
+item discord left 15 badges icon=:discord: icon.font="$APP_FONT" click_script="open -b com.hnc.Discord"
+item messages left 15 badges icon=:messages: icon.font="$APP_FONT" click_script="open -b com.apple.MobileSMS"
+item reminders left 120 reminders icon=󰄬 click_script="open -a Reminders"
+item github left 300 github icon= click_script="$PLUGINS/github.sh click"
+item stack left 20 stack icon= label.max_chars=10
 
-sketchybar --add item front_app left \
-           --set front_app icon.font="$APP_FONT" icon.color=$DIM label.color=$DIM padding_left=10 \
-                 script="$PLUGINS/front_app.sh" \
-           --subscribe front_app front_app_switched aerospace_workspace_change
+item battery right 120 battery drawing=on
+sketchybar --subscribe battery power_source_change
+item awake right 60 awake drawing=on click_script="$PLUGINS/awake.sh toggle"
+sketchybar --subscribe awake awake_change
+item memory right 10 memory drawing=on icon=󰍛
+item cpu right 5 cpu drawing=on icon=󰻠
+item network right 5 network icon.drawing=off
+item airpods right 90 airpods icon=󰋋
+item weather right 900 weather click_script="open -a Weather"
+sketchybar --subscribe weather wifi_change
 
-# Claude agents in herdr, Slack unreads (left side, after the focused app)
-sketchybar --add item agents left \
-           --set agents padding_left=12 background.drawing=on background.color=0x00000000 update_freq=3 script="$PLUGINS/agents.sh" click_script="$PLUGINS/agents.sh click"
-
-sketchybar --add item slack left \
-           --set slack icon=:slack: icon.font="$APP_FONT" update_freq=10 script="$PLUGINS/slack.sh" \
-                 click_script="open -a Slack"
-
-# Next meeting today (SB_CALENDAR); click joins the call
-sketchybar --add item meeting left \
-           --set meeting padding_left=12 update_freq=60 script="$PLUGINS/meeting.sh" click_script="$PLUGINS/meeting.sh click" \
-           --subscribe meeting system_woke
-
-# Right side, listed from the right edge inwards
-sketchybar --add item battery right \
-           --set battery update_freq=120 script="$PLUGINS/battery.sh" \
-           --subscribe battery power_source_change system_woke
-
-# Invisible: moves the bar to the right screen and switches compact mode when the profile changes
-sketchybar --add item profile right \
-           --set profile drawing=off script="$PLUGINS/profile.sh" update_freq=30 \
-           --subscribe profile aerospace_workspace_change display_change system_woke
-
-# Keep awake: coffee cup, click to toggle. Orange while it's holding the Mac awake.
-sketchybar --add event awake_change
-sketchybar --add item awake right \
-           --set awake icon.font="$ICON_FONT" update_freq=60 script="$PLUGINS/awake.sh" click_script="$PLUGINS/awake.sh toggle" \
-           --subscribe awake awake_change system_woke
-
-sketchybar --add item memory right \
-           --set memory icon=󰍛 update_freq=10 script="$PLUGINS/memory.sh"
-
-sketchybar --add item cpu right \
-           --set cpu icon=󰻠 update_freq=5 script="$PLUGINS/cpu.sh"
-
-# Spotify: left click opens cover art and controls, right click plays/pauses (see plugins/spotify.sh)
-sketchybar --add event spotify_change com.spotify.client.PlaybackStateChanged
-sketchybar --add item spotify right \
-           --set spotify icon=󰓇 icon.color=$GREEN update_freq=5 \
-                 script="$PLUGINS/spotify.sh" click_script="$PLUGINS/spotify.sh click" \
-                 popup.align=right popup.background.color=$BAR_COLOR popup.background.corner_radius=10 \
-                 popup.background.border_width=1 popup.background.border_color=0x665af78e popup.y_offset=-4 \
-           --subscribe spotify spotify_change mouse.exited.global
-sketchybar --add item spotify.art popup.spotify \
-           --set spotify.art icon.drawing=off label.drawing=off width=210 background.drawing=on \
-                 background.color=0x00000000 background.height=200 background.image.scale=0.5 \
-                 background.image.corner_radius=8 padding_left=8 padding_right=8 y_offset=4
-sketchybar --add item spotify.title popup.spotify \
-           --set spotify.title icon.drawing=off label.font="JetBrains Mono:ExtraBold:13.0" label.max_chars=26 padding_left=8
-sketchybar --add item spotify.artist popup.spotify \
-           --set spotify.artist icon.drawing=off label.color=$DIM label.max_chars=30 padding_left=8
-sketchybar --add item spotify.album popup.spotify \
-           --set spotify.album icon.drawing=off label.color=$DIM label.max_chars=30 padding_left=8
-sketchybar --add item spotify.time popup.spotify \
-           --set spotify.time icon.drawing=off label.color=$GREEN padding_left=8
-for b in prev:󰒮:Previous play:󰐊:Play next:󰒭:Next like:󰋕:Like; do
-  IFS=: read -r key icon label <<<"$b"
-  sketchybar --add item spotify.$key popup.spotify \
-             --set spotify.$key icon=$icon label=$label padding_left=8 width=206 \
-                   background.drawing=on background.color=0x00000000 \
-                   script="$PLUGINS/spotify.sh" click_script="$PLUGINS/spotify.sh $key" \
-             --subscribe spotify.$key mouse.entered mouse.exited
+item media center 5 media icon= icon.color="$GREEN" label.max_chars=16 \
+  click_script="$PLUGINS/media.sh click" popup.align=center popup.background.color="$BAR_COLOR" \
+  popup.background.corner_radius=10 popup.background.border_width=1 \
+  popup.background.border_color="$ACCENT" popup.y_offset=-4
+sketchybar --subscribe media mouse.exited.global
+sketchybar --add item media.art popup.media --set media.art drawing=off icon.drawing=off label.drawing=off \
+  width=212 background.drawing=on background.height=200 background.color=0x00000000 \
+  background.image.scale=0.5 background.image.corner_radius=8
+for field in title artist album; do
+  sketchybar --add item "media.$field" popup.media --set "media.$field" icon.drawing=off \
+    label.max_chars=27 padding_left=8 padding_right=8
 done
-
-sketchybar --add item stack right \
-           --set stack icon=󰡨 update_freq=15 script="$PLUGINS/stack.sh" click_script="$PLUGINS/stack.sh click"
-
-# Dev access: [AWS 3h][TS][WARP], each colored on its own (aws.sh draws all three). Right items run right to left.
-sketchybar --add item aws.warp right \
-           --set aws.warp icon.drawing=off padding_left=0 label.padding_left=7 click_script="open -a 'Cloudflare WARP'"
-sketchybar --add item aws.ts right \
-           --set aws.ts icon.drawing=off padding_left=0 padding_right=0 label.padding_left=7 label.padding_right=0 click_script="open -a Tailscale"
-sketchybar --add item aws right \
-           --set aws update_freq=30 padding_right=0 label.padding_right=0 script="$PLUGINS/aws.sh" click_script="$PLUGINS/aws.sh click" \
-           --subscribe aws system_woke wifi_change
-
-sketchybar --add item deploy right \
-           --set deploy update_freq=300 script="$PLUGINS/deploy.sh" click_script="$PLUGINS/deploy.sh click" \
-           --subscribe deploy system_woke
-
-sketchybar --add item github.ci right \
-           --set github.ci icon=󰅖 icon.color=$RED label.color=$RED drawing=off \
-                 click_script="$PLUGINS/github.sh click"
-
-sketchybar --add item github right \
-           --set github icon= update_freq=300 script="$PLUGINS/github.sh" click_script="$PLUGINS/github.sh click" \
-           --subscribe github system_woke
-
-sketchybar --add item branch right \
-           --set branch icon= icon.color=$DIM label.color=$DIM label.max_chars=22 update_freq=10 \
-                 script="$PLUGINS/branch.sh" click_script="$PLUGINS/branch.sh click"
-
+for pair in prev:Previous play:Play/Pause next:Next; do
+  sketchybar --add item "media.${pair%:*}" popup.media --set "media.${pair%:*}" \
+    icon.drawing=off label="${pair#*:}" label.color="$ACCENT" padding_left=8 \
+    click_script="$PLUGINS/media.sh ${pair%:*}"
+done
 sketchybar --update

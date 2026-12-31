@@ -37,11 +37,11 @@ hook=0
 
 echo
 echo "Done. Left to do:"
-echo "  - Edit $here/local.sh (your repo, deploy tags, dev ports), then: sketchybar --reload"
+echo "  - Edit $here/local.sh (weather, GitHub owner, dev ports), then: sketchybar --reload"
 if command -v aerospace >/dev/null 2>&1 && [ "$hook" = 0 ]; then
   echo "  - AeroSpace: so workspaces update instantly, add this line near the top of your aerospace.toml:"
   echo "      exec-on-workspace-change = ['/bin/bash', '-c', '$(brew --prefix)/bin/sketchybar --trigger aerospace_workspace_change']"
   echo "    then run: aerospace reload-config"
 fi
-echo "  - Allow SketchyBar to read Calendar and control Spotify when macOS asks"
-echo "  - gh auth login (GitHub and deploy items), if you haven't"
+echo "  - Run remindctl authorize for the reminders count"
+echo "  - gh auth login (personal PR counts), if you haven't"

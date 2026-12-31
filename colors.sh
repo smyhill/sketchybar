@@ -16,5 +16,4 @@ export APP_FONT="sketchybar-app-font:Regular:14.0"
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
-# Settings (repo, deploy tags, ports, ...) and the docked/laptop helpers: config.sh, overridden by local.sh
 source "$HOME/.config/sketchybar/config.sh"
