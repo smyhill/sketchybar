@@ -1,6 +1,6 @@
 # Personal SketchyBar
 
-A 28-pixel navy bar along the bottom of a single Mac display. The orange highlight matches the window borders. The native macOS menu bar remains at the top. Reserve 35 pixels at the bottom in AeroSpace for 7 pixels of clearance.
+A 32-pixel navy bar along the bottom of a single Mac display. The orange highlight matches the window borders. The native macOS menu bar remains at the top. Reserve 39 pixels at the bottom in AeroSpace for 7 pixels of clearance.
 
 ## Setup
 

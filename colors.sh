@@ -10,9 +10,9 @@ export GREEN=0xf25af78e
 export YELLOW=0xf2f4f99d
 export ITEM_BG=0x40ffffff
 
-export TEXT_FONT="JetBrains Mono:ExtraBold:12.0"
-export ICON_FONT="JetBrainsMono Nerd Font:Regular:14.0"
-export APP_FONT="sketchybar-app-font:Regular:14.0"
+export TEXT_FONT="JetBrains Mono:ExtraBold:13.0"
+export ICON_FONT="JetBrainsMono Nerd Font:Regular:15.0"
+export APP_FONT="sketchybar-app-font:Regular:18.0"
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
