@@ -1,13 +1,40 @@
 #!/bin/bash
-# Open-Meteo current conditions for configured city coordinates. Click opens Weather.
+# Apple Weather via Shortcuts. Only the temperature and condition leave the shortcut.
 source "$HOME/.config/sketchybar/colors.sh"
-[[ -n "$SB_LAT" && -n "$SB_LON" ]] || idle
-data=$(curl -fsS --max-time 8 "https://api.open-meteo.com/v1/forecast?latitude=$SB_LAT&longitude=$SB_LON&current=temperature_2m,weather_code,is_day&temperature_unit=$SB_UNIT" 2>/dev/null) || idle
-temp=$(jq -er '.current.temperature_2m | numbers | round' <<<"$data") || idle
-case "$(jq -r '.current.weather_code' <<<"$data")" in
-  0|1) icon=󰖙; [[ "$(jq -r .current.is_day <<<"$data")" == 0 ]] && icon=󰖔 ;;
-  2) icon=󰖕 ;; 3) icon=󰖐 ;; 45|48) icon=󰖑 ;;
-  7?|85|86) icon=󰖘 ;; 9?) icon=󰖓 ;; *) icon=󰖗 ;;
+
+unavailable() {
+  sketchybar --set "$NAME" drawing=on icon=󰖐 label="—" icon.color="$DIM" label.color="$DIM"
+  exit 0
+}
+
+[[ -n "$SB_WEATHER_SHORTCUT" ]] || unavailable
+runner=(/usr/bin/shortcuts run "$SB_WEATHER_SHORTCUT")
+if [[ -x /usr/bin/timeout ]]; then runner=(/usr/bin/timeout 30 "${runner[@]}"); fi
+data=$("${runner[@]}" </dev/null 2>/dev/null) || unavailable
+[[ "$data" == *$'\n'* ]] || unavailable
+temperature=${data%%$'\n'*}
+condition=${data#*$'\n'}
+# Accept decimal commas, the Unicode minus and narrow spaces before the unit.
+label=$(jq -ner --arg t "$temperature" --arg unit "$SB_UNIT" '
+  ($t | gsub("[[:space:]  ]"; "") | gsub("−"; "-") | sub(","; ".")
+      | capture("^(?<num>[+-]?[0-9]+([.][0-9]+)?)°?(?<scale>[FC])$")) as $v
+  | ($v.num | tonumber) as $n
+  | if $unit == "fahrenheit" then
+      (if $v.scale == "C" then $n * 1.8 + 32 else $n end | round | tostring) + "°F"
+    elif $unit == "celsius" then
+      (if $v.scale == "F" then ($n - 32) / 1.8 else $n end | round | tostring) + "°C"
+    else empty end') || unavailable
+
+shopt -s nocasematch
+case "$condition" in
+  *thunder*|*storm*|*lightning*) icon=󰖓 ;;
+  *snow*|*blizzard*|*sleet*|*flurr*|*ice*|*hail*|*wintry*) icon=󰖘 ;;
+  *rain*|*drizzle*|*shower*) icon=󰖗 ;;
+  *fog*|*mist*|*haz*|*smoke*) icon=󰖑 ;;
+  *partly*|*mostly\ sunny*|*mostly\ clear*) icon=󰖕 ;;
+  *cloud*|*overcast*) icon=󰖐 ;;
+  *clear*|*sunny*) icon=󰖙 ;;
+  *wind*|*breez*) icon=󰖝 ;;
+  *) icon=󰔏 ;;
 esac
-unit=F; [[ "$SB_UNIT" == celsius ]] && unit=C
-sketchybar --set "$NAME" drawing=on icon="$icon" label="${temp}°${unit}" icon.color="$FG" label.color="$FG"
+sketchybar --set "$NAME" drawing=on icon="$icon" label="$label" icon.color="$FG" label.color="$FG"

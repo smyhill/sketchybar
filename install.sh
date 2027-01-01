@@ -43,5 +43,6 @@ if command -v aerospace >/dev/null 2>&1 && [ "$hook" = 0 ]; then
   echo "      exec-on-workspace-change = ['/bin/bash', '-c', '$(brew --prefix)/bin/sketchybar --trigger aerospace_workspace_change']"
   echo "    then run: aerospace reload-config"
 fi
+echo "  - For current-location weather, run $here/helpers/install-weather.py and follow README.md"
 echo "  - Run remindctl authorize for the reminders count"
 echo "  - gh auth login (personal PR counts), if you haven't"
